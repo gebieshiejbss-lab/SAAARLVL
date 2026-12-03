@@ -111,7 +111,7 @@ START_MATCH_INTERVAL    = 2.2
 NEW_MATCH_DELAY         = 2.0     # ম্যাচ পাওয়ার 2.0s পর পরের ম্যাচের জন্য রিকানেক্ট
 MAX_CONCURRENT_MATCHES  = 0       # 0 = আনলিমিটেড প্যারালাল ম্যাচ
 MAX_MATCH_DURATION      = 900     # 15m max safety cap per UDP match (prevents 25m+ stalls)
-MATCH_IDLE_TIMEOUT      = 45.0    # finish cleanly once UDP goes silent & requeue faster for more Glory
+MATCH_IDLE_TIMEOUT      = 120.0    # finish cleanly once UDP goes silent & requeue faster for more Glory
 EXP_REFRESH_INTERVAL    = 30.0
 EXP_REFRESH_AFTER_MATCH_DELAY = 4.0
 MAX_CONSECUTIVE_PARSE_FAILURES = 5
