@@ -25,7 +25,8 @@ import time
 import traceback
 import uuid
 import warnings
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+IST = timezone(timedelta(hours=5, minutes=30))
 from typing import Any, Dict, List, Optional, Tuple
 
 if sys.platform == "win32":
@@ -309,7 +310,7 @@ class BotState:
     def log(self, msg: str, level: str = "info"):
         try:
             N = _NEO
-            t = datetime.now().strftime("%H:%M:%S")
+            t = datetime.now(IST).strftime("%I:%M:%S %p")
             s = str(msg)
             self.logs.append({"t": time.time(), "time": t, "message": s, "level": level})
             if len(self.logs) > 600:
@@ -432,7 +433,7 @@ class BotState:
             m = self.accounts[key].get("matches", 0) + 1
             self.accounts[key]["matches"] = m
             self.accounts[key]["matches_played"] = m
-            self.accounts[key]["last_match_time"] = datetime.now().strftime("%H:%M:%S")
+            self.accounts[key]["last_match_time"] = datetime.now(IST).strftime("%I:%M:%S %p")
             self.accounts[key]["updated_at"] = time.time()
 
     def increment_match_started(self):
@@ -496,7 +497,7 @@ class _WebTerminalTee:
             if line:
                 with _web_terminal_lock:
                     _web_terminal_seq += 1
-                    _web_terminal_lines.append({"seq": _web_terminal_seq, "time": datetime.now().strftime("%H:%M:%S"), "message": line})
+                    _web_terminal_lines.append({"seq": _web_terminal_seq, "time": datetime.now(IST).strftime("%I:%M:%S %p"), "message": line})
                     del _web_terminal_lines[:-800]
         return result
     def flush(self): self.stream.flush()
@@ -3495,7 +3496,7 @@ async def _handle_setup_task(cfg: dict):
             _print_mini_box(
                 "SQUAD BOOT",
                 f"Guild '{guild_name}' · {len(launch_list)} bot(s) → {squads} squad(s) [batch {batch_id}]",
-                datetime.now().strftime("%H:%M:%S"),
+                datetime.now(IST).strftime("%I:%M:%S %p"),
                 _NEO.CYAN,
             )
 
@@ -4205,7 +4206,7 @@ def _mini_check_version(region="BD"):
 
 def _mini_build_major_login(open_id, access_token, region="BD", client_ver=None):
     reg = str(region or "BD").upper()
-    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    ts = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
     rand_ip = _mini_random_ip(reg)
     rand_ad_id = f"Google|{uuid.uuid4()}"
     ZX24_PAYLOAD = {}
@@ -4470,7 +4471,7 @@ def _mini_register_one(region="BD", vc=None):
             "name": name, "region": reg, "server": server_name, "level": level,
             "ip": used_ip, "device_id": dev_id, "jwt_token": token,
             "bio_ok": bio_ok, "banner_ok": banner_ok, "homer_ok": homer_ok,
-            "date_created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "date_created": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S"),
         }
     except Exception:
         return None
@@ -4847,7 +4848,7 @@ async def main():
             _print_mini_box(
                 "SQUAD BOOT",
                 f"Launching {len(launch_list)} bot(s) -> {squads} BR Squad(s)",
-                datetime.now().strftime("%H:%M:%S"),
+                datetime.now(IST).strftime("%I:%M:%S %p"),
                 _NEO.CYAN,
             )
             for idx, (uid, password, region, fallback_clan, acc_id, nick) in enumerate(launch_list):

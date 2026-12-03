@@ -6,7 +6,8 @@ import auto_deps  # Auto-install & bypass missing modules
 import sys, asyncio, httpx, random, json, socket, struct, time, os, uuid
 import itertools, secrets, traceback, base64, collections, math
 import requests, hmac, string, hashlib
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+_IST = timezone(timedelta(hours=5, minutes=30))
 from typing import Dict, List, Optional, Tuple, Any
 
 if sys.platform == "win32":
@@ -674,7 +675,7 @@ def _pb(tag, t, color=Colors.WHITE):
     try:
         if not isinstance(bot_state, _StubState):
             return
-        t_str = datetime.now().strftime("%H:%M:%S")
+        t_str = datetime.now(_IST).strftime("%I:%M:%S %p")
         print(f"  \033[38;5;242m{t_str}\033[0m {color}◆ ZX24{tag}\033[0m {t}", flush=True)
     except Exception: pass
 
