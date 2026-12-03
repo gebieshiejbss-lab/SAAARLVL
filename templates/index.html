@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a10">
+<title>ELITE X · GUILD GLORY</title>
+<style>
+:root{
+  --bg:#070a10;
+  --surface:#0d121d;
+  --surface-2:#121928;
+  --surface-3:#172135;
+  --border:#1f2b3f;
+  --border-hi:#314463;
+  --text:#f1f5ff;
+  --muted:#8b9bb8;
+  --subtle:#5e6f8c;
+  --gold:#f0c05a;
+  --gold-dim:rgba(240,192,90,.14);
+  --gold-border:rgba(240,192,90,.36);
+  --emerald:#22d3a0;
+  --emerald-dim:rgba(34,211,160,.12);
+  --emerald-border:rgba(34,211,160,.34);
+  --cyan:#5cd6ff;
+  --warn:#f5b951;
+  --warn-dim:rgba(245,185,81,.13);
+  --danger:#ff6b78;
+  --danger-dim:rgba(255,107,120,.13);
+  --danger-border:rgba(255,107,120,.34);
+  --r-lg:16px;
+  --r-md:12px;
+  --r-sm:9px;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{
+  background-image:
+    radial-gradient(680px 340px at 92% -6%,rgba(240,192,90,.09),transparent 62%),
+    radial-gradient(600px 360px at 8% -10%,rgba(34,211,160,.08),transparent 60%);
+  background-repeat:no-repeat;
+  min-height:100vh;
+}
+::selection{background:rgba(240,192,90,.28);color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+
+/* Sidebar */
+.side{
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  padding:22px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:6px 6px 22px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:14px;
+}
+.brand-mark{
+  width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#f7d47c,#b98324);
+  color:#110d05;font-weight:900;font-size:14px;letter-spacing:.5px;
+  box-shadow:0 4px 16px rgba(240,192,90,.22);
+}
+.brand-txt{min-width:0}
+.brand-name{font-weight:900;letter-spacing:1.8px;font-size:15px;line-height:1.15;color:var(--text)}
+.brand-sub{font-size:10px;letter-spacing:1.4px;color:var(--gold);font-weight:700;margin-top:2px}
+
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  color:var(--muted);font-weight:600;font-size:13px;
+  text-decoration:none;border:1px solid transparent;
+  transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),transform .14s var(--ease);
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--surface-2);border-color:var(--border-hi);color:var(--text)}
+.nav-ico{width:18px;text-align:center;color:var(--gold);font-size:13px}
+
+.side-foot{
+  margin-top:auto;
+  padding:12px;
+  border-radius:var(--r-md);
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  font-size:11px;
+  color:var(--muted);
+}
+.side-foot b{color:var(--text);display:block;margin-bottom:2px;font-size:12px}
+
+/* Main */
+.main{
+  width:100%;
+  max-width:1440px;
+  margin:0 auto;
+  padding:26px clamp(14px,2.8vw,36px) 44px;
+  min-width:0;
+}
+
+/* Header */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:16px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  color:var(--gold);font-weight:800;letter-spacing:1.8px;font-size:10.5px;text-transform:uppercase;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--gold)}
+.top h1{margin:6px 0 4px;font-size:clamp(24px,3vw,32px);font-weight:850;letter-spacing:-.4px;line-height:1.12}
+.sub{margin:0;color:var(--muted);font-size:13px}
+
+.status-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 13px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--border);
+  font-size:11.5px;font-weight:700;color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.pill.ok{border-color:var(--emerald-border);background:var(--emerald-dim);color:var(--emerald)}
+.pill.off{border-color:var(--danger-border);background:var(--danger-dim);color:var(--danger)}
+.pill a{color:inherit;text-decoration:none;opacity:.85;border-bottom:1px dashed currentColor}
+.pill a:hover{opacity:1}
+
+.dot{width:8px;height:8px;border-radius:999px;background:currentColor;flex-shrink:0}
+.pill.ok .dot{animation:pulse 2.2s var(--ease) infinite}
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.42;transform:scale(.82)}
+}
+
+/* KPI Strip */
+.kpis{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:18px;
+}
+.kpi{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-md);
+  padding:14px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+.kpi-val{font-size:22px;font-weight:850;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi-val.gold{color:var(--gold)}
+.kpi-val.emerald{color:var(--emerald)}
+.kpi-badge{
+  padding:5px 9px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:11px;font-weight:700;color:var(--muted);font-family:var(--font-mono);
+}
+
+/* Main Grid */
+.grid{
+  display:grid;
+  grid-template-columns:minmax(310px,.88fr) minmax(0,1.22fr);
+  gap:16px;
+  align-items:start;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:20px;
+  min-width:0;
+  animation:rise .28s var(--ease) both;
+}
+.card:nth-child(2){animation-delay:.04s}
+.card:nth-child(3){animation-delay:.08s}
+@keyframes rise{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.2px}
+.tag{
+  font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2);
+  border:1px solid var(--border);padding:4px 9px;border-radius:7px;
+  font-variant-numeric:tabular-nums;
+}
+.tag.live{color:var(--emerald);border-color:var(--emerald-border);background:var(--emerald-dim)}
+.tag.off{color:var(--danger);border-color:var(--danger-border);background:var(--danger-dim)}
+
+/* Form */
+.field{margin:15px 0}
+.field:first-of-type{margin-top:0}
+.field>label{display:block;font-size:12px;font-weight:750;color:#d6e0f5;margin-bottom:8px;letter-spacing:.2px}
+
+.choice{position:relative;margin:8px 0}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 13px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:var(--surface-2);
+  cursor:pointer;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .12s var(--ease);
+}
+.choice label:hover{border-color:var(--border-hi);background:var(--surface-3)}
+.choice label:active{transform:scale(.99)}
+.choice b{display:block;font-size:13.5px;font-weight:750;color:var(--text)}
+.choice small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.radio-ring{
+  width:18px;height:18px;border-radius:999px;flex-shrink:0;
+  border:2px solid var(--border-hi);display:grid;place-items:center;
+  transition:border-color .16s var(--ease);
+}
+.radio-ring::after{
+  content:"";width:8px;height:8px;border-radius:999px;background:var(--gold);
+  transform:scale(0);transition:transform .16s var(--ease);
+}
+.choice input:checked+label{
+  border-color:var(--gold-border);
+  background:linear-gradient(135deg,rgba(240,192,90,.11),rgba(18,25,40,.96));
+}
+.choice input:checked+label .radio-ring{border-color:var(--gold)}
+.choice input:checked+label .radio-ring::after{transform:scale(1)}
+.choice input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+
+.row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+select,input[type=text]{
+  width:100%;padding:11px 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);font:inherit;font-size:13.5px;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease);
+}
+select:hover,input[type=text]:hover{border-color:var(--border-hi)}
+select:focus,input[type=text]:focus{border-color:var(--gold);background:var(--bg);outline:none}
+input::placeholder{color:var(--subtle)}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+.hint b{color:var(--gold)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid transparent;border-radius:10px;
+  padding:11px 16px;font:inherit;font-weight:800;font-size:13px;
+  cursor:pointer;user-select:none;
+  transition:transform .12s var(--ease),opacity .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease);
+}
+.btn:active:not(:disabled){transform:scale(.975)}
+.btn:disabled{opacity:.52;cursor:not-allowed}
+
+.btn-primary{
+  width:100%;
+  background:linear-gradient(135deg,#f4ca69,#c88f28);
+  color:#110d05;
+  box-shadow:0 6px 20px rgba(240,192,90,.18);
+}
+.btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#f8d682,#d49a31)}
+
+.btn-ghost{
+  background:var(--surface-2);border-color:var(--border);color:var(--muted);
+  padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;
+}
+.btn-ghost:hover:not(:disabled){color:var(--text);border-color:var(--border-hi);background:var(--surface-3)}
+.btn-ghost.on{color:var(--emerald);border-color:var(--emerald-border);background:var(--emerald-dim)}
+
+.btn-danger{
+  background:var(--danger-dim);border-color:var(--danger-border);color:var(--danger);
+  padding:8px 13px;font-size:11.5px;border-radius:9px;
+}
+.btn-danger:hover:not(:disabled){background:rgba(255,107,120,.22)}
+
+.message{
+  font-size:12px;font-weight:650;margin-top:11px;min-height:18px;
+  color:var(--emerald);
+}
+.message.err{color:var(--danger)}
+
+.notice{
+  margin-top:14px;padding:11px 12px;border-radius:10px;
+  border:1px solid var(--gold-border);background:var(--gold-dim);
+  color:#f4d794;font-size:11.5px;line-height:1.5;
+}
+
+/* Terminal */
+.terminal{
+  border:1px solid var(--border);
+  border-radius:var(--r-md);
+  overflow:hidden;
+  background:#06090f;
+}
+.termhead,.termfoot{
+  padding:9px 12px;
+  background:var(--surface-2);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  color:var(--muted);font-size:11px;font-family:var(--font-mono);
+}
+.termhead{border-bottom:1px solid var(--border)}
+.termfoot{border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.term-dots{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text)}
+.term-dots i{display:inline-block;width:8px;height:8px;border-radius:99px}
+.term-actions{display:flex;align-items:center;gap:6px}
+
+.logs{
+  height:515px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:12px;
+  font:11.5px/1.62 var(--font-mono);
+  overflow-wrap:anywhere;
+  contain:content;
+}
+.logs::-webkit-scrollbar{width:7px}
+.logs::-webkit-scrollbar-track{background:#06090f}
+.logs::-webkit-scrollbar-thumb{background:#1f2c42;border-radius:99px}
+.line{padding:3px 0;border-bottom:1px solid rgba(31,43,63,.45);display:flex;gap:8px}
+.time{color:var(--subtle);flex-shrink:0;font-variant-numeric:tabular-nums}
+.txt{min-width:0}
+.ok .txt{color:var(--emerald)}
+.err .txt{color:var(--danger)}
+.warn .txt{color:var(--warn)}
+.info .txt{color:#9ad9f5}
+
+/* Active Guilds */
+.guilds-card{grid-column:1/-1}
+.guild-list{display:grid;gap:10px}
+.guild-row{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 16px;border-radius:var(--r-md);
+  background:var(--surface-2);border:1px solid var(--border);
+  transition:border-color .16s var(--ease);
+}
+.guild-row:hover{border-color:var(--border-hi)}
+.guild-info{flex:1;min-width:0}
+.guild-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guild-name{font-weight:800;color:var(--text);font-size:14px}
+.guild-status{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.6px;
+}
+.guild-status.running{background:var(--emerald-dim);color:var(--emerald);border:1px solid var(--emerald-border)}
+.guild-status.preparing{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(245,185,81,.36)}
+.guild-status.stopped,.guild-status.error{background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-border)}
+.guild-meta{color:var(--muted);font-size:12px;margin-top:5px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.guild-empty{
+  color:var(--muted);font-size:12.5px;padding:24px 14px;text-align:center;
+  border:1px dashed var(--border);border-radius:var(--r-md);background:rgba(13,18,29,.5);
+}
+.guild-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* Toast */
+.toast{
+  position:fixed;right:18px;bottom:18px;z-index:50;
+  padding:10px 14px;border-radius:10px;
+  background:var(--surface-3);border:1px solid var(--gold-border);
+  color:var(--text);font-size:12.5px;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .18s var(--ease),transform .18s var(--ease);
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Responsive */
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .side{display:none}
+  .grid{grid-template-columns:1fr}
+  .logs{height:380px}
+}
+@media(max-width:600px){
+  .main{padding:18px 13px 36px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi{padding:11px 11px;flex-direction:column;align-items:flex-start}
+  .kpi-val{font-size:19px}
+  .kpi-badge{display:none}
+  .row-2{grid-template-columns:1fr}
+  .card{padding:16px}
+  .guild-row{flex-direction:column;align-items:stretch}
+  .guild-actions{width:100%}
+  .guild-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">EX</div>
+      <div class="brand-txt">
+        <div class="brand-name">ELITE X</div>
+        <div class="brand-sub">GUILD GLORY</div>
+      </div>
+    </div>
+    <a class="nav-item active" href="#setup"><span class="nav-ico">◈</span>Launch Setup</a>
+    <a class="nav-item" href="#terminal"><span class="nav-ico">▣</span>Live Terminal</a>
+    <a class="nav-item" href="#guilds"><span class="nav-ico">⬡</span>Active Guilds</a>
+    <div class="side-foot">
+      <b>ELITE X Engine</b>
+      Multi-guild BR Rank Glory runner with live stdout streaming.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow">ELITE X / GUILD GLORY CONTROL</div>
+        <h1>Web Terminal</h1>
+        <p class="sub">Launch squads, monitor Python stdout in real time, and manage active guilds cleanly.</p>
+      </div>
+      <div class="status-bar">
+        <div class="pill" id="conn_pill"><span class="dot"></span><span id="conn">Connecting</span> · <a href="/health" target="_blank" rel="noopener">Health</a></div>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Live summary">
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Active Guilds</div>
+          <div class="kpi-val gold" id="kpi_guilds">0</div>
+        </div>
+        <span class="kpi-badge">MULTI</span>
+      </div>
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Live Bots</div>
+          <div class="kpi-val emerald" id="kpi_bots">0</div>
+        </div>
+        <span class="kpi-badge">SQUAD</span>
+      </div>
+      <div class="kpi">
+        <div>
+          <div class="kpi-label">Log Stream</div>
+          <div class="kpi-val" id="kpi_lines">0</div>
+        </div>
+        <span class="kpi-badge">LIVE</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card" id="setup">
+        <div class="head">
+          <h2>Launch Configuration</h2>
+          <span class="tag">STEP 01</span>
+        </div>
+        <form id="form" novalidate>
+          <div class="field">
+            <label>Launch Mode</label>
+            <div class="choice">
+              <input type="radio" name="launch_mode" id="m1" value="1" checked>
+              <label for="m1">
+                <div><b>Create 4 verified accounts</b><small>One full BR squad with auto bio &amp; Homer</small></div>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="choice">
+              <input type="radio" name="launch_mode" id="m2" value="2">
+              <label for="m2">
+                <div><b>Create 8 verified accounts</b><small>Two parallel BR squads</small></div>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="choice">
+              <input type="radio" name="launch_mode" id="m3" value="3">
+              <label for="m3">
+                <div><b>Load existing accounts.json</b><small>Reuse locally saved verified accounts</small></div>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field" style="margin:0">
+              <label for="region">Server Region</label>
+              <select id="region">
+                <option value="BD">Bangladesh · BD</option>
+                <option value="IND">India · IND</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="guild_name">Guild Name (optional)</label>
+              <input id="guild_name" type="text" placeholder="ELITE X" maxlength="40" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="guild">Guild ID (optional)</label>
+            <input id="guild" type="text" inputmode="numeric" placeholder="Numeric Guild ID, or leave blank to skip" autocomplete="off">
+            <div class="hint">0 or blank skips guild join. Same ID adds more bots to that guild. Default name: <b>ELITE X</b>.</div>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="submit">Start Workflow ↗</button>
+          <div class="message" id="msg" role="status" aria-live="polite"></div>
+        </form>
+        <div class="notice">Multiple submissions are supported — each run adds bots to the selected or new guild while existing bots stay live until you click <b>Stop</b>.</div>
+      </section>
+
+      <section class="card" id="terminal">
+        <div class="head">
+          <h2>Live Terminal Output</h2>
+          <span class="tag" id="state">WAITING</span>
+        </div>
+        <div class="terminal">
+          <div class="termhead">
+            <span class="term-dots">
+              <i style="background:#ff6b78"></i>
+              <i style="background:#f0c05a"></i>
+              <i style="background:#22d3a0"></i>
+              <span style="margin-left:4px">PYTHON STDOUT</span>
+            </span>
+            <div class="term-actions">
+              <button class="btn btn-ghost on" type="button" id="autoscroll">Auto-scroll: ON</button>
+              <button class="btn btn-ghost" type="button" id="copy_logs">Copy</button>
+              <button class="btn btn-ghost" type="button" id="clear">Clear</button>
+            </div>
+          </div>
+          <div class="logs" id="logs"><span style="color:#5e6f8c">Waiting for Python output…</span></div>
+          <div class="termfoot">
+            <span id="count">0 lines</span>
+            <span>ELITE X · LIVE STREAM</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card guilds-card" id="guilds">
+        <div class="head">
+          <h2>Active Guilds</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="tag" id="guild_count">0 guilds</span>
+            <button class="btn btn-danger" type="button" id="stop_all">■ Stop All</button>
+          </div>
+        </div>
+        <div id="guilds_list" class="guild-list">
+          <div class="guild-empty">No active guilds yet — submit Launch Configuration above to start.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MAX_DOM_LINES = 1000;
+let cursor = 0, totalLines = 0, submitted = false, autoScroll = true, toastTimer = null;
+
+function showToast(text){
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function setMsg(text, isErr){
+  const el = $('msg');
+  el.textContent = text;
+  el.className = 'message' + (isErr ? ' err' : '');
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+function cls(s){
+  s = s.toLowerCase();
+  if(/error|failed|exception|traceback|✖/.test(s)) return 'err';
+  if(/warn|retry|rate.limit/.test(s)) return 'warn';
+  if(/success|created|loaded|complete|online|✓|✔/.test(s)) return 'ok';
+  return 'info';
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const guild = $('guild').value.trim();
+  if(guild && !/^\d+$/.test(guild)){
+    setMsg('Guild ID must contain digits only.', true);
+    return;
+  }
+  const gname = $('guild_name').value.trim() || 'ELITE X';
+  const btn = $('submit');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  setMsg('Sending configuration to backend…', false);
+  try{
+    const r = await fetch('/api/setup-config', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        launch_mode: document.querySelector('[name=launch_mode]:checked').value,
+        region: $('region').value,
+        guild_id: guild,
+        guild_name: gname
+      })
+    });
+    const d = await r.json();
+    if(!r.ok) throw Error(d.error || 'Request failed');
+    submitted = true;
+    setMsg(d.message || 'Queued.', false);
+    showToast(`Queued: ${gname}`);
+    $('state').textContent = 'RUNNING';
+    $('state').className = 'tag live';
+    loadGuilds();
+  }catch(err){
+    setMsg(err.message || 'Submission failed.', true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Start Workflow ↗';
+  }
+});
+
+$('autoscroll').onclick = () => {
+  autoScroll = !autoScroll;
+  const b = $('autoscroll');
+  b.textContent = 'Auto-scroll: ' + (autoScroll ? 'ON' : 'OFF');
+  b.classList.toggle('on', autoScroll);
+  if(autoScroll) $('logs').scrollTop = $('logs').scrollHeight;
+};
+
+$('logs').addEventListener('scroll', () => {
+  const box = $('logs');
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 36;
+  if(!nearBottom && autoScroll){
+    autoScroll = false;
+    $('autoscroll').textContent = 'Auto-scroll: OFF';
+    $('autoscroll').classList.remove('on');
+  }
+}, {passive:true});
+
+$('copy_logs').onclick = async () => {
+  const txt = $('logs').innerText.trim();
+  if(!txt){ showToast('No logs to copy'); return; }
+  try{
+    await navigator.clipboard.writeText(txt);
+    showToast('Logs copied');
+  }catch{
+    showToast('Copy unavailable in this browser');
+  }
+};
+
+$('clear').onclick = () => {
+  $('logs').innerHTML = '';
+  totalLines = 0;
+  $('count').textContent = '0 lines';
+  $('kpi_lines').textContent = '0';
+};
+
+async function poll(){
+  try{
+    const r = await fetch('/api/terminal-logs?after=' + cursor, {cache:'no-store'});
+    if(!r.ok) throw Error();
+    const d = await r.json();
+    $('conn').textContent = 'Connected';
+    $('conn_pill').className = 'pill ok';
+    const st = $('state');
+    st.textContent = submitted ? 'RUNNING' : 'CONNECTED';
+    st.className = 'tag live';
+
+    if(d.lines && d.lines.length){
+      const box = $('logs');
+      if(totalLines === 0) box.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for(const x of d.lines){
+        const row = document.createElement('div');
+        row.className = 'line ' + cls(x.message);
+        const tm = document.createElement('span');
+        tm.className = 'time';
+        tm.textContent = '[' + x.time + ']';
+        const tx = document.createElement('span');
+        tx.className = 'txt';
+        tx.textContent = x.message;
+        row.append(tm, tx);
+        frag.appendChild(row);
+        totalLines++;
+      }
+      box.appendChild(frag);
+      while(box.childElementCount > MAX_DOM_LINES){
+        box.removeChild(box.firstElementChild);
+      }
+      cursor = d.next;
+      $('count').textContent = totalLines + ' lines';
+      $('kpi_lines').textContent = String(totalLines);
+      if(autoScroll) box.scrollTop = box.scrollHeight;
+    }
+  }catch{
+    $('conn').textContent = 'Disconnected';
+    $('conn_pill').className = 'pill off';
+    $('state').textContent = 'OFFLINE';
+    $('state').className = 'tag off';
+  }
+  setTimeout(poll, 850);
+}
+
+async function loadGuilds(){
+  try{
+    const r = await fetch('/api/guilds', {cache:'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(!d.ok) return;
+    const gs = d.guilds || [];
+    const activeCount = gs.filter(g => g.status === 'running' || g.status === 'preparing').length;
+    const liveBots = gs.reduce((sum, g) => sum + (Number(g.alive_bots) || 0), 0);
+    $('kpi_guilds').textContent = String(activeCount);
+    $('kpi_bots').textContent = String(liveBots);
+    $('guild_count').textContent = gs.length + ' guild' + (gs.length === 1 ? '' : 's');
+
+    const box = $('guilds_list');
+    if(!gs.length){
+      box.innerHTML = '<div class="guild-empty">No active guilds yet — submit Launch Configuration above to start.</div>';
+      return;
+    }
+    box.innerHTML = gs.map(g => `
+      <div class="guild-row">
+        <div class="guild-info">
+          <div class="guild-top">
+            <span class="guild-name">${esc(g.guild_name)}</span>
+            <span class="guild-status ${esc(g.status)}">${esc(g.status.toUpperCase())}</span>
+          </div>
+          <div class="guild-meta">ID: ${esc(g.guild_id)} · ${esc(g.region)} · ${g.alive_bots}/${g.total_bots} bots alive · ${g.batches.length} batch${g.batches.length===1?'':'es'}</div>
+        </div>
+        <div class="guild-actions">
+          ${g.status !== 'stopped' ? `<button class="btn btn-danger" type="button" onclick="stopGuild('${esc(g.guild_id)}','${esc(g.guild_name)}')">Stop</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }catch{}
+}
+
+window.stopGuild = async function(id, name){
+  if(!confirm(`Stop all bots in guild "${name}" (${id})?`)) return;
+  try{
+    await fetch('/api/guild/stop', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({guild_id:id})
+    });
+    showToast(`Stopped: ${name}`);
+    loadGuilds();
+  }catch(e){
+    alert('Stop failed: ' + e.message);
+  }
+};
+
+$('stop_all').onclick = async () => {
+  if(!confirm('Stop ALL guilds and bots? This cannot be undone.')) return;
+  try{
+    const r = await fetch('/api/guild/stop_all', {method:'POST'});
+    const d = await r.json();
+    showToast(`Stopped ${d.stopped_guilds||0} guild(s) / ${d.stopped_bots||0} bot(s)`);
+    loadGuilds();
+  }catch(e){
+    alert('Stop-all failed: ' + e.message);
+  }
+};
+
+poll();
+loadGuilds();
+setInterval(loadGuilds, 3000);
+</script>
+</body>
+</html>
