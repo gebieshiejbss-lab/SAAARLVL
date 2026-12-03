@@ -68,8 +68,27 @@ from guest_generator import AccountGenerator, build_login_and_data_payloads
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_HOST = "0.0.0.0"
 WEB_PORT = int(os.environ.get("PORT", 20000))   # Render injects PORT
-# Persistent data dir (Render Disk mount point). Falls back to script dir.
-DATA_DIR = os.environ.get("DATA_DIR", CURRENT_DIR)
+# Persistent data dir (Disk mount point or /tmp fallback on read-only containers).
+def _resolve_writable_dir(default_dir: str) -> str:
+    env_dir = os.environ.get("DATA_DIR", "").strip()
+    if env_dir:
+        try:
+            os.makedirs(env_dir, exist_ok=True)
+            return env_dir
+        except OSError:
+            pass
+    try:
+        test_p = os.path.join(default_dir, ".rw_test")
+        with open(test_p, "w") as _tf:
+            _tf.write("1")
+        os.remove(test_p)
+        return default_dir
+    except OSError:
+        fallback = "/tmp/elitex_data"
+        os.makedirs(fallback, exist_ok=True)
+        return fallback
+
+DATA_DIR = _resolve_writable_dir(CURRENT_DIR)
 RELEASE_VERSION = "OB55"
 
 ACCOUNTS_FILE      = os.path.join(DATA_DIR, "accounts.json")
@@ -85,8 +104,11 @@ TEMPLATES_DIR      = os.path.join(CURRENT_DIR, "templates")   # read-only ok
 ASSETS_DIR         = os.path.join(CURRENT_DIR, "assets")      # read-only ok
 
 os.makedirs(TEAMS_DIR, exist_ok=True)
-os.makedirs(TEMPLATES_DIR, exist_ok=True)
-os.makedirs(ASSETS_DIR, exist_ok=True)
+for _ro_dir in (TEMPLATES_DIR, ASSETS_DIR):
+    try:
+        os.makedirs(_ro_dir, exist_ok=True)
+    except OSError:
+        pass
 
 TOKEN_CACHE_TTL = 3600
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "ZX24")
