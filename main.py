@@ -3433,7 +3433,7 @@ async def _handle_setup_task(cfg: dict):
     """Background task — generates accounts + launches bots for ONE guild batch."""
     guild_id   = cfg.get("clan_id") or cfg.get("_fallback_id") or f"_noguild_{int(time.time()*10)%100000}"
     guild_name = cfg.get("guild_name") or "ELITE X"
-    region     = cfg.get("region", "BD")
+    region     = cfg.get("region", "IND")
 
     entry = _ensure_guild_entry(guild_id, guild_name, region)
 
@@ -3556,10 +3556,12 @@ async def api_setup_config(request):
     except Exception:
         return aiohttp.web.json_response({"ok": False, "error": "Invalid JSON."}, status=400)
 
-    mode    = str(data.get("launch_mode", "")).strip()
-    region  = str(data.get("region", "BD")).strip().upper()
-    guild   = str(data.get("guild_id", "")).strip()
-    gname   = str(data.get("guild_name", "")).strip() or "ELITE X"
+    mode        = str(data.get("launch_mode", "")).strip()
+    region      = str(data.get("region", "IND")).strip().upper()
+    guild       = str(data.get("guild_id", "")).strip()
+    gname       = str(data.get("guild_name", "")).strip() or "ELITE X"
+    name_prefix = str(data.get("name_prefix", "")).strip()
+    custom_bio  = str(data.get("custom_bio", "")).replace("\r\n", "\n").strip()
 
     if mode not in ("1", "2", "3") or region not in ("BD", "IND"):
         return aiohttp.web.json_response(
@@ -3571,12 +3573,33 @@ async def api_setup_config(request):
             {"ok": False, "error": "Guild ID is required (digits only)."},
             status=400,
         )
+    if name_prefix:
+        clean_pfx = "".join(ch for ch in name_prefix if ch.isalnum() or ch == "_")[:8]
+        if not clean_pfx:
+            return aiohttp.web.json_response(
+                {"ok": False, "error": "Custom Name Prefix must use letters or numbers."},
+                status=400,
+            )
+        name_prefix = clean_pfx
+    else:
+        name_prefix = None
+
+    if custom_bio:
+        if len(custom_bio) > 50:
+            return aiohttp.web.json_response(
+                {"ok": False, "error": f"Custom Bio is {len(custom_bio)} chars (max 50 for Free Fire)."},
+                status=400,
+            )
+    else:
+        custom_bio = None
 
     cfg = {
         "launch_mode": mode,
         "region": region,
-        "clan_id": None if guild in ("", "0") else guild,
+        "clan_id": guild,
         "guild_name": gname,
+        "name_prefix": name_prefix,
+        "custom_bio": custom_bio,
         "_fallback_id": f"_noguild_{int(time.time()*10)%100000}",
     }
 
@@ -4041,9 +4064,13 @@ _MINI_FIELD_22 = bytes.fromhex(
 )
 
 
-def _mini_make_name():
-    d = "".join(random.choice(string.digits) for _ in range(6))
-    return "EliteX" + d[:6]
+def _mini_make_name(prefix=None):
+    raw = str(prefix or "").strip()
+    clean = "".join(ch for ch in raw if ch.isalnum() or ch == "_")[:8]
+    pfx = clean if clean else "EliteX"
+    num_digits = max(4, min(6, 12 - len(pfx)))
+    d = "".join(random.choice(string.digits) for _ in range(num_digits))
+    return (pfx + d)[:12]
 
 
 def _mini_gen_password():
@@ -4317,7 +4344,7 @@ def _mini_auto_bio(session, jwt, surl, rel_ver, bio_text=_MINI_AUTO_BIO):
         return False
 
 
-def _mini_register_one(region="BD", vc=None):
+def _mini_register_one(region="IND", vc=None, name_prefix=None, bio_text=None):
     reg = str(region or "BD").upper()
     lang_reg = _MINI_LANG_MAP.get(reg, "bn")
     aliases = _MINI_ALIASES.get(reg, [reg])
@@ -4331,7 +4358,7 @@ def _mini_register_one(region="BD", vc=None):
     client_ver = remote_v or appv
     session = _mini_make_session()
     try:
-        name = _mini_make_name()
+        name = _mini_make_name(name_prefix)
         password = _mini_gen_password()
         ua = _mini_random_ua(reg, appv)
         dev_id = f"02-{uuid.uuid4()}"
@@ -4464,7 +4491,7 @@ def _mini_register_one(region="BD", vc=None):
 
         homer_ok  = _mini_auto_homer(session, token, surl, rel_ver)
         banner_ok = _mini_auto_banner(session, token, surl, rel_ver)
-        bio_ok    = _mini_auto_bio(session, token, surl, rel_ver, _MINI_AUTO_BIO)
+        bio_ok    = _mini_auto_bio(session, token, surl, rel_ver, (bio_text if bio_text else _MINI_AUTO_BIO))
 
         return {
             "uid": str(uid), "password": password, "account_id": str(acc_id),
@@ -4597,7 +4624,7 @@ def _mini_terminal_wizard(web_config=None):
     ], color=N.VIOLET)
     print()
     if web_config:
-        region = str(web_config.get("region", "BD")).upper()
+        region = str(web_config.get("region", "IND")).upper()
         print_info(f"Server region selected in web dashboard: {region}")
     else:
         while True:
@@ -4653,7 +4680,12 @@ def _mini_terminal_wizard(web_config=None):
             if wait_sec > 0:
                 time.sleep(min(wait_sec, 1.0)); continue
 
-            res = _mini_register_one(region=region, vc=vc)
+            res = _mini_register_one(
+                region=region,
+                vc=vc,
+                name_prefix=(web_config.get("name_prefix") if web_config else None),
+                bio_text=(web_config.get("custom_bio") if web_config else None),
+            )
             if isinstance(res, dict):
                 with lock:
                     state_ctl["fails"] = 0; state_ctl["rl_rounds"] = 0

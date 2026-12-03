@@ -280,15 +280,21 @@ body{
 
 .row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
-select,input[type=text]{
+select,input[type=text],textarea{
   width:100%;padding:11px 12px;border-radius:10px;
   border:1px solid var(--border);background:var(--surface-2);
   color:var(--text);font:inherit;font-size:13.5px;
   transition:border-color .18s var(--ease),background-color .18s var(--ease),transform .15s var(--ease);
 }
-select:hover,input[type=text]:hover{border-color:var(--border-hi)}
-select:focus,input[type=text]:focus{border-color:var(--gold);background:var(--bg);outline:none}
-input::placeholder{color:var(--subtle)}
+textarea{resize:vertical;min-height:66px;font-family:var(--font-mono);font-size:12px;line-height:1.5}
+select:hover,input[type=text]:hover,textarea:hover{border-color:var(--border-hi)}
+select:focus,input[type=text]:focus,textarea:focus{border-color:var(--gold);background:var(--bg);outline:none}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+.label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.label-row label{margin:0;font-size:12px;font-weight:750;color:#dce5f7;letter-spacing:.2px}
+.char-cnt{font:700 11px/1 var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.char-cnt.warn{color:var(--gold)}
+.char-cnt.over{color:var(--danger)}
 .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
 .hint b{color:var(--gold)}
 
@@ -585,8 +591,8 @@ input::placeholder{color:var(--subtle)}
             <div class="field" style="margin:0">
               <label for="region">Server Region</label>
               <select id="region">
+                <option value="IND" selected>India · IND</option>
                 <option value="BD">Bangladesh · BD</option>
-                <option value="IND">India · IND</option>
               </select>
             </div>
             <div class="field" style="margin:0">
@@ -595,10 +601,26 @@ input::placeholder{color:var(--subtle)}
             </div>
           </div>
 
+          <div class="row-2" style="margin-top:15px">
+            <div class="field" style="margin:0">
+              <label for="guild">Guild ID <span style="color:var(--danger)">*</span></label>
+              <input id="guild" type="text" inputmode="numeric" placeholder="Enter numeric Guild ID" autocomplete="off" required>
+              <div class="hint">Required · digits only.</div>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="name_prefix">Custom Name Prefix (optional)</label>
+              <input id="name_prefix" type="text" placeholder="EliteX" maxlength="8" autocomplete="off">
+              <div class="hint">Blank = default <b>EliteX</b>.</div>
+            </div>
+          </div>
+
           <div class="field">
-            <label for="guild">Guild ID <span style="color:var(--danger)">*</span></label>
-            <input id="guild" type="text" inputmode="numeric" placeholder="Enter numeric Guild ID" autocomplete="off" required>
-            <div class="hint">Required. Digits only. Same ID adds more bots to that guild. Default name: <b>ELITE X</b>.</div>
+            <div class="label-row">
+              <label for="custom_bio">Custom Auto Bio (optional)</label>
+              <span class="char-cnt" id="bio_cnt">0 / 50</span>
+            </div>
+            <textarea id="custom_bio" rows="2" maxlength="50" placeholder="[B][ADFF2F]GU1LD GL0RY&#10;[FFD700]FREE TG @ELITEXGG"></textarea>
+            <div class="hint">Leave blank for default <b>ELITE X</b> bio. Max 50 chars (Free Fire limit).</div>
           </div>
 
           <button class="btn btn-primary" type="submit" id="submit" data-ripple>Start Workflow ↗</button>
@@ -789,6 +811,18 @@ $('form').addEventListener('submit', async e => {
     return;
   }
   const gname = $('guild_name').value.trim() || 'ELITE X';
+  const namePrefix = $('name_prefix').value.trim();
+  const customBio = $('custom_bio').value.replace(/\r\n/g, '\n').trim();
+  if(namePrefix && !/^[A-Za-z0-9_]{1,8}$/.test(namePrefix)){
+    setMsg('Custom Name Prefix: letters, numbers or _ only (max 8 chars).', true);
+    $('name_prefix').focus();
+    return;
+  }
+  if(customBio.length > 50){
+    setMsg('Custom Bio must be 50 characters or fewer.', true);
+    $('custom_bio').focus();
+    return;
+  }
   const btn = $('submit');
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> Launching…';
@@ -801,7 +835,9 @@ $('form').addEventListener('submit', async e => {
         launch_mode: document.querySelector('[name=launch_mode]:checked').value,
         region: $('region').value,
         guild_id: guild,
-        guild_name: gname
+        guild_name: gname,
+        name_prefix: namePrefix,
+        custom_bio: customBio
       })
     });
     const d = await r.json();
@@ -956,6 +992,13 @@ $('stop_all').onclick = async () => {
     alert('Stop-all failed: ' + e.message);
   }
 };
+
+$('custom_bio').addEventListener('input', () => {
+  const len = $('custom_bio').value.replace(/\r\n/g, '\n').length;
+  const c = $('bio_cnt');
+  c.textContent = len + ' / 50';
+  c.className = 'char-cnt' + (len > 50 ? ' over' : len >= 42 ? ' warn' : '');
+});
 
 poll();
 loadGuilds();
