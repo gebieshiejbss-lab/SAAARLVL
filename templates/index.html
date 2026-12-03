@@ -508,9 +508,9 @@ input::placeholder{color:var(--subtle)}
           </div>
 
           <div class="field">
-            <label for="guild">Guild ID (optional)</label>
-            <input id="guild" type="text" inputmode="numeric" placeholder="Numeric Guild ID, or leave blank to skip" autocomplete="off">
-            <div class="hint">0 or blank skips guild join. Same ID adds more bots to that guild. Default name: <b>ELITE X</b>.</div>
+            <label for="guild">Guild ID <span style="color:var(--danger)">*</span></label>
+            <input id="guild" type="text" inputmode="numeric" placeholder="Enter numeric Guild ID" autocomplete="off" required>
+            <div class="hint">Required. Digits only. Same ID adds more bots to that guild. Default name: <b>ELITE X</b>.</div>
           </div>
 
           <button class="btn btn-primary" type="submit" id="submit">Start Workflow ↗</button>
@@ -598,8 +598,9 @@ function cls(s){
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const guild = $('guild').value.trim();
-  if(guild && !/^\d+$/.test(guild)){
-    setMsg('Guild ID must contain digits only.', true);
+  if(!guild || guild === '0' || !/^\d+$/.test(guild)){
+    setMsg('Guild ID is required (digits only).', true);
+    $('guild').focus();
     return;
   }
   const gname = $('guild_name').value.trim() || 'ELITE X';
@@ -702,6 +703,8 @@ async function poll(){
       while(box.childElementCount > MAX_DOM_LINES){
         box.removeChild(box.firstElementChild);
       }
+      cursor = d.next;
+    }else if(typeof d.next === 'number' && d.next < cursor){
       cursor = d.next;
       $('count').textContent = totalLines + ' lines';
       $('kpi_lines').textContent = String(totalLines);

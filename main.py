@@ -483,18 +483,21 @@ bot_state = BotState()
 _web_setup_future = None
 _web_loop = None
 _web_terminal_lines = []
+_web_terminal_seq = 0
 _web_terminal_lock = threading.Lock()
 class _WebTerminalTee:
     def __init__(self, stream): self.stream, self.partial = stream, ""
     def write(self, value):
+        global _web_terminal_seq
         result = self.stream.write(value); self.stream.flush(); self.partial += str(value)
         while "\n" in self.partial:
             line, self.partial = self.partial.split("\n", 1)
             line = _ANSI_RE.sub("", line).strip()
             if line:
                 with _web_terminal_lock:
-                    _web_terminal_lines.append({"time": datetime.now().strftime("%H:%M:%S"), "message": line})
-                    del _web_terminal_lines[:-500]
+                    _web_terminal_seq += 1
+                    _web_terminal_lines.append({"seq": _web_terminal_seq, "time": datetime.now().strftime("%H:%M:%S"), "message": line})
+                    del _web_terminal_lines[:-800]
         return result
     def flush(self): self.stream.flush()
     def isatty(self): return getattr(self.stream, "isatty", lambda: False)()
@@ -3525,7 +3528,8 @@ async def _handle_setup_task(cfg: dict):
                     group_id=gid,
                 ))
                 bot_state.account_workers[uid] = task
-                entry["bot_uids"].append(uid)
+                if uid not in entry["bot_uids"]:
+                    entry["bot_uids"].append(uid)
                 spawned += 1
                 await asyncio.sleep(0.35)
 
@@ -3556,9 +3560,14 @@ async def api_setup_config(request):
     guild   = str(data.get("guild_id", "")).strip()
     gname   = str(data.get("guild_name", "")).strip() or "ELITE X"
 
-    if mode not in ("1", "2", "3") or region not in ("BD", "IND") or (guild and guild != "0" and not guild.isdigit()):
+    if mode not in ("1", "2", "3") or region not in ("BD", "IND"):
         return aiohttp.web.json_response(
-            {"ok": False, "error": "Check launch mode, region, and numeric Guild ID."},
+            {"ok": False, "error": "Check launch mode and server region."},
+            status=400,
+        )
+    if not guild or guild == "0" or not guild.isdigit():
+        return aiohttp.web.json_response(
+            {"ok": False, "error": "Guild ID is required (digits only)."},
             status=400,
         )
 
@@ -3631,6 +3640,8 @@ async def api_guild_stop(request):
             bot_state.account_workers.pop(uid, None)
         bot_state.update_status(uid, "OFFLINE", 0)
 
+    entry["bot_uids"].clear()
+    entry["batches"].clear()
     print_success(f"🛑 Guild '{entry['guild_name']}' ({gid}) stopped — {stopped} bot(s) terminated")
     return aiohttp.web.json_response({"ok": True, "stopped": stopped, "guild_id": gid})
 
@@ -3654,6 +3665,8 @@ async def api_guild_stop_all(request):
                     pass
                 bot_state.account_workers.pop(uid, None)
             bot_state.update_status(uid, "OFFLINE", 0)
+        entry["bot_uids"].clear()
+        entry["batches"].clear()
 
     print_success(f"🛑 STOP ALL — {stopped_guilds} guild(s) / {total_stopped} bot(s) terminated")
     return aiohttp.web.json_response({
@@ -3663,20 +3676,22 @@ async def api_guild_stop_all(request):
     })
     
 async def api_terminal_logs(request):
-    try: 
+    try:
         after = max(0, int(request.query.get("after", "0")))
-    except ValueError: 
+    except ValueError:
         after = 0
-        
+
     with _web_terminal_lock:
-        total = len(_web_terminal_lines)
-        start = min(after, total)
-        lines = list(_web_terminal_lines[start:])
-        
+        if after > _web_terminal_seq:
+            after = 0
+        lines = [{"time": x["time"], "message": x["message"]} for x in _web_terminal_lines if x["seq"] > after]
+        nxt = _web_terminal_seq
+        total = _web_terminal_seq
+
     return aiohttp.web.json_response({
-        "lines": lines, 
-        "next": start + len(lines), 
-        "total": total
+        "lines": lines,
+        "next": nxt,
+        "total": total,
     })    
 
 def create_web_app() -> aiohttp.web.Application:
