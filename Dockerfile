@@ -5,8 +5,9 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements.txt colorama
 
 COPY . .
+RUN mkdir -p /app/assets /app/teams
 
 CMD ["python", "main.py"]
